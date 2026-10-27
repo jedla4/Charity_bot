@@ -1,0 +1,16 @@
+{
+    "cile": [
+        {
+            "title": "Dětský domov",
+            "description": "Příspěvek na vánoční dárky pro děti bez rodiny. Více info: [Odkaz na web](https://www.priklad.cz/domov)"
+        },
+        {
+            "title": "Útulek pro psy",
+            "description": "Nákup kvalitního krmiva a úhrada veterinární péče. Více info: [Odkaz na web](https://www.priklad.cz/utulek)"
+        },
+        {
+            "title": "Léčba zraněného",
+            "description": "Podpora rehabilitace po těžké autonehodě. Více info: [Odkaz na web](https://www.priklad.cz/lecba)"
+        }
+    ]
+}
