@@ -200,13 +200,11 @@ async def pokladna(interaction: discord.Interaction, castka: int):
         ephemeral=True
     )
 
-@bot.tree.command(name="zebricek", description="Zobrazí aktuální žebříček největších dárců.")
-async def zebricek(interaction: discord.Interaction):
-    # Připojíme se do databáze
+@bot.tree.command(name="zebricek_vse", description="Zobrazí historicky největší dárce (síň slávy).")
+async def zebricek_vse(interaction: discord.Interaction):
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    
-    # Spojíme všechny platby u každého ID a seřadíme je
+    # Jednoduše sečte všechny platby bez omezení času
     c.execute('''
         SELECT discord_id, SUM(castka) as celkem 
         FROM platby 
@@ -215,34 +213,45 @@ async def zebricek(interaction: discord.Interaction):
         LIMIT 10
     ''')
     top_darci = c.fetchall()
-    
-    # Podíváme se, kolik je aktuálně v týdenním fondu
-    c.execute('SELECT vybrano_tento_tyden FROM tydenni_fond WHERE id = 1')
-    fond = c.fetchone()[0]
     conn.close()
-    
+
     if not top_darci:
-        await interaction.response.send_message("Zatím se nevybraly žádné peníze. Staň se prvním dárcem! 💙")
+        await interaction.response.send_message("📭 Zatím nemáme žádné dárce.", ephemeral=True)
         return
-        
-    # Vytvoříme hezkou žlutou tabulku (Embed)
-    embed = discord.Embed(
-        title="🏆 Žebříček štědrosti Casus Belli", 
-        description=f"Tento týden se zatím vybralo: **{fond:,.0f} Kč**\n\n**Největší dárci:**",
-        color=discord.Color.gold()
-    )
-    
-    # Vygenerujeme seznam s pořadím
-    poradi = 1
-    seznam = ""
-    for discord_id, castka in top_darci:
-        # Zápis <@ID> způsobí, že Discord místo čísla zobrazí klikací jméno uživatele
-        seznam += f"**{poradi}.** <@{discord_id}> — {castka:,.0f} Kč\n"
-        poradi += 1
-        
-    embed.add_field(name="\u200b", value=seznam, inline=False)
-    
-    # Tentokrát zprávu neposíláme jako "ephemeral", protože žebříček chceme ukázat všem v chatu
+
+    zprava = "🏆 **HISTORICKÁ SÍŇ SLÁVY (Celkem)** 🏆\n\n"
+    for i, (discord_id, celkem) in enumerate(top_darci, 1):
+        zprava += f"**{i}.** <@{discord_id}> — **{celkem:,.0f} Kč**\n"
+
+    embed = discord.Embed(description=zprava, color=discord.Color.gold())
+    await interaction.response.send_message(embed=embed)
+
+
+@bot.tree.command(name="zebricek_tyden", description="Zobrazí největší dárce za tento kalendářní týden.")
+async def zebricek_tyden(interaction: discord.Interaction):
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    # Omezí sčítání pouze na platby, jejichž číslo týdne a roku odpovídá dnešku
+    c.execute('''
+        SELECT discord_id, SUM(castka) as celkem 
+        FROM platby 
+        WHERE strftime('%Y-%W', datum) = strftime('%Y-%W', 'now')
+        GROUP BY discord_id 
+        ORDER BY celkem DESC 
+        LIMIT 10
+    ''')
+    top_darci = c.fetchall()
+    conn.close()
+
+    if not top_darci:
+        await interaction.response.send_message("📭 Tento týden zatím nikdo nepřispěl. Buď první! 💙", ephemeral=True)
+        return
+
+    zprava = "🔥 **TÝDENNÍ ŽEBŘÍČEK DÁRCŮ** 🔥\n*(Nuluje se automaticky každé pondělí)*\n\n"
+    for i, (discord_id, celkem) in enumerate(top_darci, 1):
+        zprava += f"**{i}.** <@{discord_id}> — **{celkem:,.0f} Kč**\n"
+
+    embed = discord.Embed(description=zprava, color=discord.Color.orange())
     await interaction.response.send_message(embed=embed)
 
 @bot.tree.command(name="pridej_dar", description="[ADMIN] Manuálně přidá uživateli peníze do žebříčku a fondu.")
@@ -258,29 +267,33 @@ async def pridej_dar(interaction: discord.Interaction, uzivatel: discord.Member,
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     
-# 1. Přidáme uživatele do hlavní tabulky (pokud tam ještě není)
+# ... (začátek vašeho příkazu pridej_dar zůstává stejný)
+
+    # Zápis do databáze
     c.execute('INSERT OR IGNORE INTO darci (discord_id) VALUES (?)', (discord_id,))
-    
-    # 2. Přidáme manuální platbu jako nový řádek do deníku
     c.execute('INSERT INTO platby (discord_id, castka) VALUES (?, ?)', (discord_id, castka))
     
-    conn.commit()
-    conn.close()
-
+    # 💡 NOVÝ ŘÁDEK: Okamžité přičtení manuální částky do týdenního fondu
+    c.execute('UPDATE tydenni_fond SET vybrano_tento_tyden = vybrano_tento_tyden + ? WHERE id = 1', (castka,))
+    
+    # 1. NEJPRVE uložíme změny a zavřeme databázi
     conn.commit()
     conn.close()
     
-    # 👑 PŘIDĚLENÍ ROLE PŘI MANUÁLNÍM ZADÁNÍ
+    # 2. AŽ POTOM řešíme Discord a přidělování rolí
     role = interaction.guild.get_role(ID_ROLE_DARCE)
     if role and role not in uzivatel.roles:
-        await uzivatel.add_roles(role)
-        
+        try:
+            await uzivatel.add_roles(role)
+        except discord.Forbidden:
+            print(f"⚠️ CHYBA: Bot nemá práva dát roli uživateli {uzivatel.name}.")
+            
+    # 3. Nakonec odešleme zprávu adminovi
     await interaction.response.send_message(
-        f"✅ Administrátor úspěšně připsal **{castka} Kč** uživateli {uzivatel.mention} a přidělil mu roli dárce.",
+        f"✅ Administrátor úspěšně připsal **{castka} Kč** uživateli {uzivatel.mention} a přidělil mu roli.",
         ephemeral=True
     )
-
-
+    
 class Hlasovani(discord.ui.View):
     def __init__(self, seznam_cilu):
         super().__init__(timeout=None)
@@ -383,5 +396,48 @@ async def vytvor_anketu(interaction: discord.Interaction):
     pocatecni_embed = hlasovaci_panel.vygeneruj_embed()
     
     await interaction.response.send_message(embed=pocatecni_embed, view=hlasovaci_panel)
+
+@bot.tree.command(name="uzavri_anketu", description="[ADMIN] Sobota: Vyhlásí vítěze ankety, ale výběr peněz běží dál.")
+@app_commands.describe(vitez="Který cíl vyhrál v hlasování?")
+async def uzavri_anketu(interaction: discord.Interaction, vitez: str):
+    if not interaction.permissions.administrator:
+        await interaction.response.send_message("❌ Na toto nemáš práva.", ephemeral=True)
+        return
+
+    embed = discord.Embed(
+        title="🛑 Hlasování ukončeno!",
+        description=f"Anketa je oficiálně uzavřena!\n\n👑 Vítězným cílem pro tento týden se stává: **{vitez}**",
+        color=discord.Color.orange()
+    )
+    await interaction.response.send_message(content="@everyone", embed=embed)
+
+
+@bot.tree.command(name="uzavri_vyber", description="[ADMIN] Neděle: Ukončí výběr peněz pro vítěze a vynuluje týdenní fond.")
+async def uzavri_vyber(interaction: discord.Interaction):
+    if not interaction.permissions.administrator:
+        await interaction.response.send_message("❌ Na toto nemáš práva.", ephemeral=True)
+        return
+
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Zjištění finální částky
+    c.execute('SELECT vybrano_tento_tyden FROM tydenni_fond WHERE id = 1')
+    vysledek = c.fetchone()
+    fond = vysledek[0] if vysledek else 0
+    
+    # Vynulování pro další týden
+    c.execute('UPDATE tydenni_fond SET vybrano_tento_tyden = 0 WHERE id = 1')
+    conn.commit()
+    conn.close()
+
+    embed = discord.Embed(
+        title="🏁 Konec charitativního týdne!",
+        description=f"Výběr peněz pro tento týden je u konce.\n\nSpolečně jsme pro vítězný cíl vybrali fantastických **{fond:,.0f} Kč**! 💙\n\nČástka bude v nejbližší době odeslána na transparentní účet organizace. Týdenní fond byl právě vynulován a my můžeme začít vybírat nanovo. Obrovské díky všem štědrým dárcům!",
+        color=discord.Color.gold()
+    )
+    
+    await interaction.response.send_message(content="@everyone", embed=embed)
+
 # Spuštění
 bot.run(DISCORD_TOKEN)
