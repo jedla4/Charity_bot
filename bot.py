@@ -49,30 +49,32 @@ def setup_database():
 async def kontrola_banky():
     print("⏳ Spouštím kontrolu Fio banky...")
     
-    # Fio API endpoint, který vrátí POUZE nové platby od posledního dotazu
-    url = f"https://www.fio.cz/ib_api/rest/last/{FIO_TOKEN}/transactions.json"
+    # Pojistka: Zkontrolujeme, zda se token vůbec načetl ze souboru .env
+    if not FIO_TOKEN:
+        print("❌ KRITICKÁ CHYBA: FIO_TOKEN se nenačetl ze souboru .env!")
+        return
+    
+    url = f"https://fioapi.fio.cz/v1/rest/last/{FIO_TOKEN}/transactions.json"
     
     try:
         odpoved = requests.get(url)
         
-        # HTTP 200 znamená, že banka úspěšně vrátila data
+        # Přidáme lupu: Vypíšeme si surovou odpověď banky dřív, než na ni pustíme .json()
+        if odpoved.status_code == 200 and not odpoved.text.strip():
+            print("⚠️ Banka sice hlásí úspěch (200), ale poslala úplně PRÁZDNOU odpověď. Pravděpodobně úplně nový token bez nastavené zarážky.")
+            return
+
         if odpoved.status_code == 200:
             data = odpoved.json()
-            
-            # TODO: Zde napíšeme logiku, která vezme nová data z banky,
-            # najde zprávu pro příjemce, identifikuje Discord uživatele
-            # a zapíše peníze do SQLite databáze.
-            
             print("✅ Spojení s bankou úspěšné, zkontrolovány nové platby.")
             
-        # HTTP 409 je specifická chyba Fio banky, když se ptáte příliš rychle po sobě
         elif odpoved.status_code == 409:
             print("⚠️ Banka hlásí: Zpomalte, ptáte se příliš často.")
         else:
-            print(f"❌ Chyba při komunikaci s bankou: Kód {odpoved.status_code}")
+            print(f"❌ Chyba banky - Kód {odpoved.status_code}: {odpoved.text[:100]}")
             
     except Exception as e:
-        print(f"❌ Chyba sítě při kontrole banky: {e}")
+        print(f"❌ Chyba zpracování dat z banky: {e} | Surový text: '{odpoved.text[:50]}'")
 
 # 5. Startovací procesy bota
 @bot.event
