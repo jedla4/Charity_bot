@@ -1,0 +1,21 @@
+Charita Bot - Casus Belli
+Vytvořeno pro komunitu Casus Belli.
+
+Tento projekt je licencován pod licencí Creative Commons Uveďte původ-Neužívejte komerčně 4.0 Mezinárodní (CC BY-NC 4.0).
+
+Shrnutí licence:
+====================================================================
+MÁTE PRÁVO:
+- Sdílet — rozmnožovat a distribuovat materiál prostřednictvím jakéhokoli média v jakémkoli formátu.
+- Upravovat — remixovat, měnit a budovat na původním materiálu.
+Poskytovatel licence nemůže odvolat tato práva, pokud dodržíte licenční podmínky.
+
+ZA TĚCHTO PODMÍNEK:
+- Uveďte původ — Musíte uvést odpovídající údaje o autorovi, poskytnout odkaz na licenci a vyznačit, zda jste provedli změny. Můžete tak učinit jakýmkoli rozumným způsobem, nicméně ne tak, aby to naznačovalo, že poskytovatel licence schvaluje vás nebo vaše užití díla.
+- Neužívejte komerčně — Nesmíte materiál využívat pro komerční účely.
+
+Žádná další omezení — Nesmíte použít právní omezení nebo technologická ochranná opatření, která by právně omezovala ostatní v dělání čehokoli, co licence umožňuje.
+
+====================================================================
+Plné znění právního kodexu této licence naleznete na adrese:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode.cs

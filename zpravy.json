@@ -1,0 +1,34 @@
+{
+    "oznameni_novy_dar": "🎉 **Máme nový dar!** Uživatel <@{discord_id}> právě přispěl částkou **{castka:,.0f} Kč**. Obrovské díky! 💙",
+    "oznameni_anonymni_dar": "🎉 **Máme nový dar!** Někdo právě anonymně přispěl částkou **{castka:,.0f} Kč**. Obrovské díky! 💙",
+    
+    "prispet_odpoved": "Děkujeme za rozhodnutí přispět! 💙\nZde je váš QR kód na **{castka} Kč**.\n*(Po zaplacení možná chvíli potrvá, než banka platbu zpracuje a připíše vám ji do žebříčku).*",
+    
+    "chyba_prava": "❌ K tomuto příkazu nemáš přístup.",
+    
+    "zebricek_vse_prazdny": "📭 Zatím nemáme žádné dárce.",
+    "zebricek_vse_nadpis": "🏆 **HISTORICKÁ SÍŇ SLÁVY (Celkem)** 🏆\n\n",
+    "zebricek_vse_radek": "**{poradi}.** <@{discord_id}> — **{celkem:,.0f} Kč**\n",
+    
+    "zebricek_tyden_prazdny": "📭 Tento týden zatím nikdo nepřispěl. Buď první! 💙",
+    "zebricek_tyden_nadpis": "🔥 **TÝDENNÍ ŽEBŘÍČEK DÁRCŮ** 🔥\n*(Nuluje se automaticky každé pondělí)*\n\n",
+    "zebricek_tyden_radek": "**{poradi}.** <@{discord_id}> — **{celkem:,.0f} Kč**\n",
+    
+    "pridej_dar_uspech": "✅ Administrátor úspěšně připsal **{castka} Kč** uživateli <@{discord_id}> a přidělil mu roli.",
+    
+    "hlasovani_embed_nadpis": "🗳️ Hlasování o novém cíli!",
+    "hlasovani_embed_popis": "Je zase čas rozhodnout, kam pošleme tento týden vybrané peníze. Prostudujte si možnosti a klikněte na jedno z tlačítek dole.\n",
+    "hlasovani_embed_radek_nadpis": "🔹 {nazev} — {hlasy} hlasů ({procenta:.1f}%)",
+    "hlasovani_embed_radek_hodnota": "{popis}\n{grafika}",
+    
+    "hlasovani_chyba_nejsi_darce": "❌ Hlasovat mohou pouze uživatelé, kteří se finančně zapojili.",
+    "hlasovani_chyba_uz_hlasoval": "⚠️ Už jsi hlasoval! Každý dárce má jen jeden hlas.",
+    "hlasovani_uspech": "✅ Tvůj tajný hlas pro **{volba}** byl úspěšně zaznamenán!",
+    "anketa_chyba_souboru": "❌ Soubor cile.json chybí!",
+    
+    "konec_ankety_nadpis": "🛑 Hlasování ukončeno!",
+    "konec_ankety_popis": "Anketa je oficiálně uzavřena!\n\n👑 Vítězným cílem pro tento týden se stává: **{vitez}**",
+    
+    "konec_vyberu_nadpis": "🏁 Konec charitativního týdne!",
+    "konec_vyberu_popis": "Výběr peněz pro tento týden je u konce.\n\nSpolečně jsme pro vítězný cíl vybrali fantastických **{fond:,.0f} Kč**! 💙\n\nČástka bude v nejbližší době odeslána na transparentní účet organizace. Týdenní fond byl právě vynulován a my můžeme začít vybírat nanovo. Obrovské díky všem štědrým dárcům!"
+}
