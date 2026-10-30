@@ -201,9 +201,9 @@ async def zebricek_tyden(interaction: discord.Interaction):
     await interaction.response.send_message(embed=embed)
 
 
-@bot.tree.command(name="pridej_dar", description="[ADMIN] Manuálně přidá uživateli peníze do žebříčku a fondu.")
+@bot.tree.command(name="admin_pridej_dar", description="[ADMIN] Manuálně přidá uživateli peníze do žebříčku a fondu.")
 @app_commands.describe(uzivatel="Komu peníze přičíst?", castka="Kolik Kč přidal?")
-async def pridej_dar(interaction: discord.Interaction, uzivatel: discord.Member, castka: int):
+async def admin_pridej_dar(interaction: discord.Interaction, uzivatel: discord.Member, castka: int):
     if not interaction.permissions.administrator:
         await interaction.response.send_message(ziskej_zpravu("chyba_prava"), ephemeral=True)
         return
@@ -226,6 +226,14 @@ async def pridej_dar(interaction: discord.Interaction, uzivatel: discord.Member,
         except discord.Forbidden:
             print(f"⚠️ CHYBA: Bot nemá práva dát roli uživateli {uzivatel.name}.")
             
+    # --- NOVÁ ČÁST: Veřejné oznámení do hlavního chatu ---
+    oznamovaci_kanal = bot.get_channel(ID_OZNAMOVACIHO_KANALU)
+    if oznamovaci_kanal:
+        verejny_text = ziskej_zpravu("oznameni_novy_dar", discord_id=discord_id, castka=castka)
+        await oznamovaci_kanal.send(verejny_text)
+    # -----------------------------------------------------
+        
+    # Tajné potvrzení pouze pro vás
     text = ziskej_zpravu("pridej_dar_uspech", castka=castka, discord_id=discord_id)
     await interaction.response.send_message(text, ephemeral=True)
     
